@@ -13,8 +13,9 @@ jobs:
   test:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
-        python-version: ["3.13", "3.14"]
+        python-version: ["3.12", "3.13"]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -27,11 +28,11 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.lock
+          pip install -r requirements.lock pytest
       - name: Compile-check all sources
         run: python -m compileall -q backtest data execution ml risk strategy tests config.py logger.py main.py web_demo.py
       - name: Run unit tests
-        run: python -m unittest discover -s tests -v
+        run: python -m pytest
 
   docker:
     runs-on: ubuntu-latest
@@ -41,6 +42,9 @@ jobs:
           persist-credentials: false
       - name: Build worker image
         run: docker build -t ai-bot:ci .
+
+      - name: Check the paper command in the worker image
+        run: docker run --rm --network none ai-bot:ci paper --help
 
       - name: Scan worker image for fixed high or critical vulnerabilities
         run: |
