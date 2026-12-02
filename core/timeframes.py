@@ -76,7 +76,7 @@ def align_higher_timeframe_data(
 ) -> pd.DataFrame:
     """Align only completed HTF bars to each lower-timeframe observation."""
     high = normalize_candles(higher).copy()
-    high["_available_at"] = high.index + timeframe_to_timedelta(higher_timeframe)
+    high["_available_at"] = pd.DatetimeIndex(high.index) + timeframe_to_timedelta(higher_timeframe)
     left = pd.DataFrame({"_observed_at": pd.to_datetime(lower_index, utc=True)})
     aligned = pd.merge_asof(
         left.sort_values("_observed_at"),

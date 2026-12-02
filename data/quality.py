@@ -61,35 +61,37 @@ def inspect_frame(frame: pd.DataFrame, timeframe: str, start=None, end=None,
         return {"ok": False, "issues": issues + [str(exc)], "rows": len(frame)}
     if clean.empty:
         return {"ok": False, "issues": issues + ["empty history"], "rows": 0}
-    nanos = np.asarray(pd.DatetimeIndex(clean.index).as_unit("ns"), dtype="datetime64[ns]").view(np.int64)
+    timestamps = pd.DatetimeIndex(clean.index)
+    close_times = timestamps + step
+    nanos = np.asarray(timestamps.as_unit("ns"), dtype="datetime64[ns]").view(np.int64)
     if (nanos % step.value != 0).any():
         issues.append("timestamps not aligned to timeframe")
-    begin = _utc(start) if start is not None else clean.index[0]
-    stop = _utc(end) if end is not None else clean.index[-1] + step
+    begin = _utc(start) if start is not None else timestamps[0]
+    stop = _utc(end) if end is not None else close_times[-1]
     # Include a candle opened before begin if it closes during this window.
     # Higher-timeframe context can otherwise disappear at non-hourly split boundaries.
     expected = pd.date_range(begin.floor(step), stop.floor(step) - step, freq=step)
     expected = expected[market_hours(expected, calendar)]
-    available = clean.index[(clean.index >= begin.floor(step)) & (clean.index + step <= stop)]
-    missing = expected.difference(pd.DatetimeIndex(available))
+    available = timestamps[(timestamps >= begin.floor(step)) & (close_times <= stop)]
+    missing = expected.difference(available)
     coverage = 1 - len(missing) / len(expected) if len(expected) else 1.0
     if len(missing):
         issues.append(f"{len(missing)} missing expected bars")
     if stop <= begin:
         issues.append("empty evaluation window")
-    warmup = int((clean.index + step <= begin).sum())
+    warmup = int((close_times <= begin).sum())
     if warmup < min_warmup:
         issues.append(f"warm-up {warmup} < {min_warmup}")
     warmup_missing = pd.DatetimeIndex([])
     if min_warmup and warmup:
-        warmup_expected = pd.date_range(clean.index[0], begin - step, freq=step)
+        warmup_expected = pd.date_range(timestamps[0], begin - step, freq=step)
         warmup_expected = warmup_expected[market_hours(warmup_expected, calendar)]
-        warmup_missing = warmup_expected.difference(pd.DatetimeIndex(clean.index))
+        warmup_missing = warmup_expected.difference(timestamps)
         if len(warmup_missing):
             issues.append(f"{len(warmup_missing)} missing warm-up bars")
     return {
         "ok": not issues, "issues": issues, "rows": len(clean),
-        "first": clean.index[0].isoformat(), "last": clean.index[-1].isoformat(),
+        "first": timestamps[0].isoformat(), "last": timestamps[-1].isoformat(),
         "evaluation_rows": len(available), "expected_rows": len(expected),
         "coverage": coverage, "warmup_rows": warmup, "missing_bars": len(missing),
         "warmup_missing_bars": len(warmup_missing),
