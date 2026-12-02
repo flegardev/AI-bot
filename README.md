@@ -17,7 +17,7 @@ The framework incorporates risk management controls including dynamic volatility
 - **Historical Backtesting Engine**: Replays historical OHLCV candle datasets with slippage simulation, spread models, equity curve tracking, and trade log exports.
 - **Multi-Tier Risk Controls**: Volatility-adjusted position sizing, max daily loss limits, trailing drawdown boundaries, max concurrent positions, and stale price detection.
 - **Software Emergency Kill-Switch**: Software-level emergency trading kill-switch (`python main.py kill-switch`) that cancels pending orders and locks the execution state.
-- **Live Execution Safety Gates**: Requires three explicit confirmations (`ENABLE_LIVE_TRADING=true`, `I_UNDERSTAND_REAL_MONEY_RISK=true`, and CLI `--mode live`) before placing live broker orders.
+- **Live Execution Safety Gates**: Live execution is disabled by default. Keep it disabled while validating paper and historical results.
 - **Local Analytics Dashboard**: Built-in monitoring server (`python main.py dashboard`) visualizing recent trades, open positions, balance curves, and logs.
 
 ## Screenshots
@@ -28,7 +28,7 @@ The framework incorporates risk management controls including dynamic volatility
 
 ## Tech Stack
 
-- **Core Runtime**: Python 3.13+ (Asyncio, Typing, Dataclasses)
+- **Core Runtime**: Python 3.12 and 3.13 (Asyncio, Typing, Dataclasses)
 - **Quantitative & ML Libraries**: Pandas, NumPy, Scikit-Learn, Joblib
 - **Brokers & Exchange APIs**: CCXT (Binance REST), MetaTrader5 Python API
 - **Utilities & UI**: Python-Dotenv, Colorama, Native HTTP Dashboard
@@ -60,7 +60,7 @@ ai-bot/
 
 ### Prerequisites
 
-- Python 3.13+ (or Python 3.14)
+- Python 3.12 or 3.13
 - (Optional) MetaTrader 5 terminal installed on Windows (for MT5 broker integration)
 
 ### Setup

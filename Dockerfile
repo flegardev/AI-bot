@@ -1,11 +1,15 @@
 # AI Trading Bot — production worker image
-FROM python:3.14-slim AS base
+FROM python:3.13-slim AS base
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     PIP_NO_CACHE_DIR=1
 
 WORKDIR /app
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends --only-upgrade libzstd1 \
+    && rm -rf /var/lib/apt/lists/*
 
 # Install pinned dependencies first for better layer caching.
 COPY requirements.lock ./
@@ -24,6 +28,6 @@ RUN mkdir -p /app/state && \
 USER appuser
 
 # Safe default: paper trading (no real orders). Override the mode at runtime,
-# e.g. docker run ... ai-bot --mode backtest
+# e.g. docker run ... ai-bot backtest --broker binance --symbol BTC/USDT
 ENTRYPOINT ["python", "main.py"]
-CMD ["--mode", "paper"]
+CMD ["paper", "--broker", "binance", "--symbol", "BTC/USDT"]
