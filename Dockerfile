@@ -7,6 +7,10 @@ ENV PYTHONUNBUFFERED=1 \
 
 WORKDIR /app
 
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends --only-upgrade libzstd1 \
+    && rm -rf /var/lib/apt/lists/*
+
 # Install pinned dependencies first for better layer caching.
 COPY requirements.lock ./
 RUN pip install --no-cache-dir -r requirements.lock

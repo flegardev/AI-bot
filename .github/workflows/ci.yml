@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 # Least privilege: CI only needs to read the repository contents.
 permissions:
@@ -47,6 +48,9 @@ jobs:
           persist-credentials: false
       - name: Build worker image
         run: docker build -t ai-bot:ci .
+
+      - name: Check the paper command in the worker image
+        run: docker run --rm --network none ai-bot:ci paper --help
 
       - name: Scan worker image for fixed high or critical vulnerabilities
         run: |
