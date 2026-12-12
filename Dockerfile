@@ -1,5 +1,5 @@
 # AI Trading Bot — production worker image
-FROM python:3.13-slim AS base
+FROM python:3.13-slim-trixie AS base
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
@@ -8,7 +8,7 @@ ENV PYTHONUNBUFFERED=1 \
 WORKDIR /app
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends --only-upgrade libzstd1 \
+    && apt-get install -y --no-install-recommends --only-upgrade libc-bin libc6 libssl3t64 libzstd1 openssl openssl-provider-legacy \
     && rm -rf /var/lib/apt/lists/*
 
 # Install pinned dependencies first for better layer caching.
