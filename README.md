@@ -1,4 +1,14 @@
-# Algorithmic Trading Bot Framework (ai-bot)
+# AI-bot
+
+A Python framework for paper-trading research and reproducible backtesting.
+
+[CI workflow](https://github.com/flegardev/AI-bot/actions) · [FlegarDev portfolio](https://flegardev-portfolio.vercel.app/)
+
+## Project status
+
+The default branch includes a paper worker and CI checks for its container entry point. Backtest and paper outputs reflect the configured historical and synthetic inputs. Read the run mode and configuration before starting a worker.
+
+Source entry points are organized in `tests`, `.github/workflows`. See [security reporting](SECURITY.md) for sensitive findings.
 
 A modular algorithmic trading and quantitative backtesting framework in Python featuring MetaTrader 5 and Binance broker adapters, Scikit-Learn ML signal filtering, multi-gate execution safety, and local dashboard monitoring.
 
